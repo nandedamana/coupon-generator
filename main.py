@@ -20,8 +20,12 @@ def main():
 
 def new_token():
     # Series for queue management
-    prefix = secrets.choice(['A', 'B', 'C', 'D'])
-    return prefix + ''.join(secrets.choice(string.digits) for i in range(6))
+    pfx1 = secrets.choice(['A', 'B', 'C', 'D'])
+    # One more alphabet for more choices with less characters
+    # (compared to digits). Using less-confusing alphabets.
+    pfx2 = secrets.choice(['Q', 'W', 'R', 'T', 'Y', 'U', 'P', 'J', 'K', 'H', 'X', 'M'])
+    sfx  = ''.join(secrets.choice(string.digits) for i in range(3))
+    return f'{pfx1}{pfx2}-{sfx}'
 
 def new_unique_token(used_tokens):
     while True:
