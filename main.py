@@ -23,13 +23,22 @@ def new_token():
     prefix = secrets.choice(['A', 'B', 'C', 'D'])
     return prefix + ''.join(secrets.choice(string.digits) for i in range(6))
 
+def new_unique_token(used_tokens):
+    while True:
+        token = new_token()
+        if token not in used_tokens:
+            return token
+
 def process(infile_path, email_col, name_col):
-    out = []
+    used_tokens = []
+    out = [['email', 'name', 'token']]
     with open(infile_path) as infile:
         reader = csv.reader(infile, delimiter=',')
         next(reader) # Skip the headings
         for row in reader:
-            out.append([row[email_col], row[name_col], new_token()])
+            token = new_unique_token(used_tokens)
+            used_tokens.append(token)
+            out.append([row[email_col], row[name_col], token])
 
     for row in out:
         print('\t'.join(row))
