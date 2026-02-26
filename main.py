@@ -15,8 +15,9 @@ def main():
     parser.add_argument('infile')
     parser.add_argument('--email-col', type=int, required=True)
     parser.add_argument('--name-col', type=int, required=True)
+    parser.add_argument('--remarks-col', type=int)
     args = parser.parse_args()
-    process(args.infile, args.email_col, args.name_col)
+    process(args.infile, args.email_col, args.name_col, args.remarks_col)
 
 def new_token():
     # Series for queue management
@@ -33,16 +34,26 @@ def new_unique_token(used_tokens):
         if token not in used_tokens:
             return token
 
-def process(infile_path, email_col, name_col):
+def process(infile_path, email_col, name_col, remarks_col):
     used_tokens = []
-    out = [['email', 'name', 'token']]
+
+    headings = ['email', 'name', 'token']
+    if remarks_col != None:
+        headings.append('remarks')
+
+    out = [headings]
     with open(infile_path) as infile:
         reader = csv.reader(infile, delimiter=',')
         next(reader) # Skip the headings
         for row in reader:
             token = new_unique_token(used_tokens)
             used_tokens.append(token)
-            out.append([row[email_col], row[name_col], token])
+
+            outrow = [row[email_col], row[name_col], token]
+            if remarks_col != None:
+                outrow.append(row[remarks_col])
+
+            out.append(outrow)
 
     for row in out:
         print('\t'.join(row))
